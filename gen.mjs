@@ -1,5 +1,15 @@
-import { writeFileSync } from 'node:fs';
+// Writes the two legal pages as plain HTML, so they can be published on a static
+// host (the app links to them) from the same Arabic text the panel renders.
+// Run from the admin folder: node scripts/build-legal-pages.mjs [outDir]
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { PRIVACY, TERMS, UPDATED } from '/downloads/min-baity/admin/lib/legal.js';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const outDir = resolve(process.argv[2] || here);
+mkdirSync(outDir, { recursive: true });
 
 const css = `
 :root{--bg:#0A0A0B;--card:#16161A;--ink:#F7F7F8;--muted:#A3A3AB;--line:#26262C;--red:#D92129;--amber:#FDBD03}
@@ -31,7 +41,7 @@ const head = (title, desc) => `<!DOCTYPE html><html lang="ar" dir="rtl"><head><m
 const nav = (other, otherLabel) => `<header><div class="brand"><span class="bolt"></span>Flash</div>
 <a href="${other}">${otherLabel}</a></header>`;
 
-const foot = (other, otherLabel) => `<footer>Flash — نسخة تجريبية للعرض. <a href="${other}">${otherLabel}</a><br>آخر تحديث: ${UPDATED}</footer></div></body></html>`;
+const foot = (other, otherLabel) => `<footer>Flash — منصة بتوصّل الراكب بالسواق في فوه. <a href="${other}">${otherLabel}</a><br>آخر تحديث: ${UPDATED}</footer></div></body></html>`;
 
 const para = (t) => `<p>${t}</p>`;
 const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
@@ -64,11 +74,11 @@ const index = head('المستندات القانونية', 'سياسة الخص
   `<header><div class="brand"><span class="bolt"></span>Flash</div></header>
   <h1>المستندات القانونية</h1>
   <p class="updated">آخر تحديث: ${UPDATED}</p>
-  <div class="group"><h3><a href="privacy.html" style="color:#FDBD03">سياسة الخصوصية</a></h3><p>إحنا بنجمع إيه، وليه، وبنحتفظ بيه قد إيه، ومين بيشوفه.</p></div>
-  <div class="group"><h3><a href="terms.html" style="color:#FDBD03">شروط الاستخدام</a></h3><p>اللي بيتفق عليه المستخدم معانا، بما في ذلك إن التطبيق نسخة تجريبية مش شركة نقل.</p></div>
-  </div></body></html>`;
+  <div class="group"><h3><a href="privacy.html" style="color:#FDBD03">سياسة الخصوصية</a></h3><p>إحنا بنجمع إيه، وليه، وبنحتفظ بيه قد إيه، ومين بيشوفه، وإزاي تقدر تتحكم فيه.</p></div>
+  <div class="group"><h3><a href="terms.html" style="color:#FDBD03">شروط الاستخدام</a></h3><p>اللي بيتفق عليه المستخدم معانا: منصة وسيطة مش شركة نقل، والسعر بالاتفاق بين الراكب والسواق، والكاش بره التطبيق.</p></div>
+  <footer>Flash — منصة بتوصّل الراكب بالسواق في فوه.<br>آخر تحديث: ${UPDATED}</footer></div></body></html>`;
 
-writeFileSync('/tmp/flash-legal/privacy.html', privacy);
-writeFileSync('/tmp/flash-legal/terms.html', terms);
-writeFileSync('/tmp/flash-legal/index.html', index);
-console.log('written', ['index.html','privacy.html','terms.html'].map((f)=>f).join(', '));
+for (const [name, html] of Object.entries({ 'index.html': index, 'privacy.html': privacy, 'terms.html': terms })) {
+  writeFileSync(resolve(outDir, name), html);
+}
+console.log('written', outDir);
